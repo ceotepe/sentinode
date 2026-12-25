@@ -40,30 +40,38 @@ export const openCors: Rule = {
 export const insecureCookie: Rule = {
   id: "insecure-cookie",
   category: "configuration",
-  title: "Cookie set without httpOnly / secure",
+  title: "Cookie set without httpOnly",
   check(file: ScannedFile): Finding[] {
     const findings: Finding[] = [];
     for (let i = 0; i < file.lines.length; i++) {
       const line = file.lines[i]!;
-      if (!/\b(cookie|res\.cookie|setCookie)\b/i.test(line)) continue;
-      if (!/\{/.test(line)) continue; // only lines that pass an options object
-      const missingHttpOnly = !/httpOnly\s*:\s*true/i.test(line);
-      const missingSecure = !/secure\s*:\s*true/i.test(line);
-      if (missingHttpOnly || missingSecure) {
-        findings.push({
-          ruleId: this.id,
-          severity: "medium",
-          confidence: "low",
-          category: "configuration",
-          title: "Cookie may be missing httpOnly / secure flags",
-          description:
-            "A cookie is set without `httpOnly: true` (readable by JavaScript, so exposed to XSS) and/or `secure: true` (sent over plain HTTP).",
-          remediation:
-            "For session/auth cookies set `httpOnly: true`, `secure: true` and `sameSite: 'lax'` (or `'strict'`). Only drop a flag when a cookie genuinely must be read by client JS.",
-          location: locate(file, i),
-          references: ["https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"],
-        });
-      }
+      // A cookie call that opens an options object.
+      if (!/\.cookie\s*\(|res\.cookie|setCookie\s*\(|\bserialize\s*\(/.test(line)) continue;
+      if (!/\{/.test(line)) continue;
+
+      // Cookie options frequently span several lines, so look at the whole
+      // options object, not just this line (up to the next 12 lines).
+      const windowText = file.lines.slice(i, i + 12).join("\n");
+
+      // `httpOnly: true` is the high-signal flag: without it a session cookie is
+      // readable by JavaScript (XSS). `secure` is often an env-conditional
+      // (`secure: isProd`), so its mere presence counts as configured.
+      const hasHttpOnly = /httpOnly\s*:\s*true/i.test(windowText);
+      if (hasHttpOnly) continue; // well-configured: no finding, no noise
+
+      findings.push({
+        ruleId: this.id,
+        severity: "medium",
+        confidence: "medium",
+        category: "configuration",
+        title: "Cookie set without httpOnly",
+        description:
+          "A cookie is set without `httpOnly: true`, so client-side JavaScript can read it. For a session/auth token this turns any XSS into account takeover.",
+        remediation:
+          "For session/auth cookies set `httpOnly: true`, `secure: true` and `sameSite: 'lax'` (or `'strict'`). Only drop `httpOnly` when a cookie genuinely must be read by client JS.",
+        location: locate(file, i),
+        references: ["https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"],
+      });
     }
     return findings;
   },

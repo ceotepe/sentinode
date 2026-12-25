@@ -37,6 +37,16 @@ export const hardcodedSecret: Rule = {
     // Skip lockfiles and declaration files: too noisy, rarely a real leak.
     if (/\.(lock|map|d\.ts)$/.test(file.path)) return [];
 
+    // Test fixtures and mocks routinely hold throwaway passwords/tokens. There a
+    // generic `password = "..."` is expected, not a leak — so skip the generic
+    // assignment rule in those files. Real credential SHAPES (AWS/Stripe/JWT/
+    // private keys) are still flagged everywhere: a live key committed to a test
+    // is still a leak.
+    const isTestOrMock =
+      /(^|\/)(tests?|__tests__|__mocks__|mocks?|fixtures?|e2e|spec|stories)\//i.test(file.path) ||
+      /\.(test|spec|stories|mock|mocks|fixture)\./i.test(file.path) ||
+      /mock/i.test(file.path);
+
     const findings: Finding[] = [];
     for (let i = 0; i < file.lines.length; i++) {
       const line = file.lines[i]!;
@@ -48,6 +58,8 @@ export const hardcodedSecret: Rule = {
           break;
         }
       }
+
+      if (isTestOrMock) continue; // high-signal shapes above still apply
 
       const assign = ASSIGNMENT.exec(line);
       if (assign && !PLACEHOLDER.test(assign[2]!.trim())) {
