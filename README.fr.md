@@ -1,6 +1,6 @@
 # sentinode
 
-[![npm version](https://img.shields.io/npm/v/@ceotepe/sentinode.svg)](https://www.npmjs.com/package/@ceotepe/sentinode)
+[![npm version](https://img.shields.io/npm/v/@ceo_tepe/sentinode.svg)](https://www.npmjs.com/package/@ceo_tepe/sentinode)
 [![CI](https://github.com/ceotepe/sentinode/actions/workflows/test.yml/badge.svg)](https://github.com/ceotepe/sentinode/actions)
 [![licence](https://img.shields.io/badge/licence-MIT-blue.svg)](./LICENSE)
 
@@ -15,8 +15,8 @@ la mise en production**.
 JavaScript.
 
 ```bash
-npx @ceotepe/sentinode scan ./src
-npx @ceotepe/sentinode probe http://localhost:3000
+npx @ceo_tepe/sentinode scan ./src
+npx @ceo_tepe/sentinode probe http://localhost:3000
 ```
 
 ## Pourquoi
@@ -76,10 +76,10 @@ Tu le pointes vers ta propre application et il exécute des contrôles
 
 ```bash
 # ponctuel
-npx @ceotepe/sentinode scan .
+npx @ceo_tepe/sentinode scan .
 
 # ou en dépendance de dev
-npm install -D @ceotepe/sentinode
+npm install -D @ceo_tepe/sentinode
 ```
 
 Nécessite Node.js ≥ 20.
@@ -132,13 +132,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: npx @ceotepe/sentinode scan . --fail-on high
+      - run: npx @ceo_tepe/sentinode scan . --fail-on high
 ```
 
 Tu préfères GitHub code scanning ? Produis du SARIF et téléverse-le :
 
 ```yaml
-      - run: npx @ceotepe/sentinode scan . --sarif > sentinode.sarif
+      - run: npx @ceo_tepe/sentinode scan . --sarif > sentinode.sarif
       - uses: github/codeql-action/upload-sarif@v3
         with: { sarif_file: sentinode.sarif }
 ```
@@ -153,7 +153,7 @@ pour l'éteindre — aucun code à retirer.
 
 ```ts
 import express from "express";
-import { sentinode } from "@ceotepe/sentinode/express";
+import { sentinode } from "@ceo_tepe/sentinode/express";
 
 const app = express();
 
@@ -242,7 +242,7 @@ de bord est volontairement verrouillé :
 Pas sur Express ? Utilise le cœur indépendant du framework :
 
 ```ts
-import { createMonitor, handle } from "@ceotepe/sentinode";
+import { createMonitor, handle } from "@ceo_tepe/sentinode";
 const monitor = createMonitor({ /* config */ });
 // Dans ton gestionnaire de requête, appelle handle(monitor, requestInfo) et renvoie le résultat.
 ```
@@ -250,7 +250,7 @@ const monitor = createMonitor({ /* config */ });
 ## API programmatique
 
 ```ts
-import { scan, probe, formatConsole, exitCodeFor } from "@ceotepe/sentinode";
+import { scan, probe, formatConsole, exitCodeFor } from "@ceo_tepe/sentinode";
 
 const result = scan({ root: "./src" });
 console.log(formatConsole(result));

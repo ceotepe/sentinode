@@ -41,7 +41,7 @@ function firstHeader(v: string | string[] | undefined): string | undefined {
  *
  * @example
  * import express from "express";
- * import { sentinode } from "@ceotepe/sentinode/express";
+ * import { sentinode } from "@ceo_tepe/sentinode/express";
  * const app = express();
  * app.use(sentinode({ dashboard: { token: process.env.SENTINODE_TOKEN } }));
  */

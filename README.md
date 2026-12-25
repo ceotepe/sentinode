@@ -1,6 +1,6 @@
 # sentinode
 
-[![npm version](https://img.shields.io/npm/v/@ceotepe/sentinode.svg)](https://www.npmjs.com/package/@ceotepe/sentinode)
+[![npm version](https://img.shields.io/npm/v/@ceo_tepe/sentinode.svg)](https://www.npmjs.com/package/@ceo_tepe/sentinode)
 [![CI](https://github.com/ceotepe/sentinode/actions/workflows/test.yml/badge.svg)](https://github.com/ceotepe/sentinode/actions)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
@@ -13,8 +13,8 @@ running app, **before you ship to production**.
 Written in TypeScript, ships with types, runs fine from plain JavaScript.
 
 ```bash
-npx @ceotepe/sentinode scan ./src
-npx @ceotepe/sentinode probe http://localhost:3000
+npx @ceo_tepe/sentinode scan ./src
+npx @ceo_tepe/sentinode probe http://localhost:3000
 ```
 
 ## Why
@@ -69,10 +69,10 @@ Point it at your own app and it runs **non-destructive, bounded** checks:
 
 ```bash
 # one-off
-npx @ceotepe/sentinode scan .
+npx @ceo_tepe/sentinode scan .
 
 # or as a dev dependency
-npm install -D @ceotepe/sentinode
+npm install -D @ceo_tepe/sentinode
 ```
 
 Requires Node.js ≥ 20.
@@ -125,13 +125,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: npx @ceotepe/sentinode scan . --fail-on high
+      - run: npx @ceo_tepe/sentinode scan . --fail-on high
 ```
 
 Prefer GitHub code scanning? Emit SARIF and upload it:
 
 ```yaml
-      - run: npx @ceotepe/sentinode scan . --sarif > sentinode.sarif
+      - run: npx @ceo_tepe/sentinode scan . --sarif > sentinode.sarif
       - uses: github/codeql-action/upload-sarif@v3
         with: { sarif_file: sentinode.sarif }
 ```
@@ -145,7 +145,7 @@ green you flip one switch to turn it off — no code to remove.
 
 ```ts
 import express from "express";
-import { sentinode } from "@ceotepe/sentinode/express";
+import { sentinode } from "@ceo_tepe/sentinode/express";
 
 const app = express();
 
@@ -232,7 +232,7 @@ dashboard is deliberately locked down:
 Not on Express? Use the framework-agnostic core:
 
 ```ts
-import { createMonitor, handle } from "@ceotepe/sentinode";
+import { createMonitor, handle } from "@ceo_tepe/sentinode";
 const monitor = createMonitor({ /* config */ });
 // In your request handler, call handle(monitor, requestInfo) and send the result.
 ```
@@ -240,7 +240,7 @@ const monitor = createMonitor({ /* config */ });
 ## Programmatic API
 
 ```ts
-import { scan, probe, formatConsole, exitCodeFor } from "@ceotepe/sentinode";
+import { scan, probe, formatConsole, exitCodeFor } from "@ceo_tepe/sentinode";
 
 const result = scan({ root: "./src" });
 console.log(formatConsole(result));
