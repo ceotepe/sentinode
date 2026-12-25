@@ -173,6 +173,21 @@ qui a été scanné et quelle origine a été sondée, et a un bouton **Re-run**
 API JSON est sur `<path>/api/report`, et `POST <path>/api/run` relance une
 analyse.
 
+![tableau de bord sentinode — vue d'ensemble code + domaine](docs/screenshots/dashboard-overview.jpg)
+
+<details>
+<summary>Autres vues</summary>
+
+Une faille dépliée, avec le code fautif, une correction concrète et des liens :
+
+![une faille dépliée avec sa correction](docs/screenshots/dashboard-finding-expanded.jpg)
+
+Le pied de page : éteins sentinode d'un seul interrupteur une fois terminé :
+
+![l'interrupteur de désactivation dans le pied de page](docs/screenshots/dashboard-disable-note.jpg)
+
+</details>
+
 ### Analyser le domaine en production
 
 Avec `probe.enabled`, le moniteur contrôle le **déploiement en marche dans

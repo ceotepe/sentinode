@@ -167,6 +167,21 @@ The dashboard lists findings by severity with remediation, shows what was
 scanned and which origin was probed, and has a **Re-run** button. A JSON API is
 at `<path>/api/report`, and `POST <path>/api/run` triggers a fresh run.
 
+![sentinode dashboard — overview of code and live-domain findings](docs/screenshots/dashboard-overview.jpg)
+
+<details>
+<summary>More views</summary>
+
+A finding expanded, with the offending code, a concrete fix and references:
+
+![A finding expanded with its fix](docs/screenshots/dashboard-finding-expanded.jpg)
+
+The footer: turn sentinode off with one switch once you're done:
+
+![The disable switch in the dashboard footer](docs/screenshots/dashboard-disable-note.jpg)
+
+</details>
+
 ### Analysing the live domain in production
 
 With `probe.enabled`, the monitor checks the **running deployment it lives in**:
