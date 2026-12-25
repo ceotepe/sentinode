@@ -1,7 +1,8 @@
 # sentinode
 
+[![npm version](https://img.shields.io/npm/v/@ceotepe/sentinode.svg)](https://www.npmjs.com/package/@ceotepe/sentinode)
 [![CI](https://github.com/ceotepe/sentinode/actions/workflows/test.yml/badge.svg)](https://github.com/ceotepe/sentinode/actions)
-[![npm](https://img.shields.io/npm/v/@ceotepe/sentinode.svg)](https://www.npmjs.com/package/@ceotepe/sentinode)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
 > 🇫🇷 [Version française](./README.fr.md)
 
