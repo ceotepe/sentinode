@@ -7,7 +7,10 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node: [20, 22, 24]
+        # Dev toolchain (vitest, tsdown) needs Node >= 22.12. The published
+        # library itself runs on Node >= 20 (see package.json "engines"); its
+        # runtime uses only APIs available since Node 18.
+        node: [22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
