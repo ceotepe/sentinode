@@ -50,6 +50,16 @@
         "default": "./dist/index.cjs"
       }
     },
+    "./express": {
+      "import": {
+        "types": "./dist/express.d.mts",
+        "default": "./dist/express.mjs"
+      },
+      "require": {
+        "types": "./dist/express.d.cts",
+        "default": "./dist/express.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "bin": {

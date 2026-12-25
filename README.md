@@ -135,6 +135,92 @@ Prefer GitHub code scanning? Emit SARIF and upload it:
         with: { sarif_file: sentinode.sarif }
 ```
 
+## Embed in your app (dashboard + live overview)
+
+Beyond the one-off CLI, sentinode can run **inside** your app as middleware. It
+scans your source, probes your own running deployment ("the domain"), and serves
+a **dashboard page** where you see every finding and its fix. When everything is
+green you flip one switch to turn it off — no code to remove.
+
+```ts
+import express from "express";
+import { sentinode } from "@ceotepe/sentinode/express";
+
+const app = express();
+
+app.use(sentinode({
+  // Off in production by default; this opts in. Or set SENTINODE_ENABLED=true.
+  enabled: process.env.NODE_ENV !== "production" || process.env.SENTINODE_ON === "1",
+  scan:  { root: process.cwd() },            // static analysis of your code
+  probe: { enabled: true, paths: ["/", "/api"] }, // probes THIS app's own origin
+  dashboard: {
+    path: "/_sentinode",
+    token: process.env.SENTINODE_TOKEN,      // required in production
+  },
+}));
+
+app.listen(3000);
+// open http://localhost:3000/_sentinode
+```
+
+The dashboard lists findings by severity with remediation, shows what was
+scanned and which origin was probed, and has a **Re-run** button. A JSON API is
+at `<path>/api/report`, and `POST <path>/api/run` triggers a fresh run.
+
+### Analysing the live domain in production
+
+With `probe.enabled`, the monitor checks the **running deployment it lives in**:
+security headers actually served, error leakage, rate-limiting — an honest
+overview of the real system, not just the source. Probing your own origin is
+authorised by definition, so it works on your production domain. Everything is
+opt-in per environment through the config below.
+
+### Turn it off when you're done
+
+Once you've reviewed the dashboard and fixed what matters, disable sentinode
+without uninstalling:
+
+```bash
+SENTINODE_ENABLED=false   # env switch — the middleware becomes a pure no-op
+```
+
+or pass `{ enabled: false }`. Keeping the package in place means you can flip it
+back on before the next release.
+
+### Safety by default
+
+A public list of your vulnerabilities would itself be a vulnerability, so the
+dashboard is deliberately locked down:
+
+- **Disabled in production** unless you explicitly enable it.
+- **Requires a token** in production (`SENTINODE_TOKEN` or `dashboard.token`).
+- **Local-only in production** by default (`dashboard.localOnly`) — reach it over
+  an SSH tunnel to localhost, or set `localOnly: false` once a token is set.
+- Served with `noindex` / `no-store`.
+
+### Configuration
+
+| Option | Default | Env override |
+|---|---|---|
+| `enabled` | on, except in production | `SENTINODE_ENABLED` |
+| `scan.enabled` / `scan.root` | `true` / `cwd()` | — |
+| `probe.enabled` / `probe.target` | `true` / own origin | `SENTINODE_SELF_URL` |
+| `probe.paths` | `["/"]` | — |
+| `dashboard.enabled` / `dashboard.path` | `true` / `/_sentinode` | — |
+| `dashboard.token` | — | `SENTINODE_TOKEN` |
+| `dashboard.localOnly` | `true` in prod | — |
+| `runOnStart` | `true` | — |
+| `intervalMs` | `0` (no schedule) | — |
+| `failOn` | `high` | — |
+
+Not on Express? Use the framework-agnostic core:
+
+```ts
+import { createMonitor, handle } from "@ceotepe/sentinode";
+const monitor = createMonitor({ /* config */ });
+// In your request handler, call handle(monitor, requestInfo) and send the result.
+```
+
 ## Programmatic API
 
 ```ts

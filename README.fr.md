@@ -139,6 +139,95 @@ Tu préfères GitHub code scanning ? Produis du SARIF et téléverse-le :
         with: { sarif_file: sentinode.sarif }
 ```
 
+## Intégrer dans ton app (tableau de bord + aperçu en direct)
+
+Au-delà de la CLI ponctuelle, sentinode peut tourner **à l'intérieur** de ton
+app comme middleware. Il scanne ton code, sonde ton déploiement en marche
+(« le domaine »), et sert une **page de tableau de bord** où tu vois chaque
+faille et sa correction. Quand tout est au vert, tu bascules un seul interrupteur
+pour l'éteindre — aucun code à retirer.
+
+```ts
+import express from "express";
+import { sentinode } from "@ceotepe/sentinode/express";
+
+const app = express();
+
+app.use(sentinode({
+  // Éteint en prod par défaut ; ceci l'active. Ou mets SENTINODE_ENABLED=true.
+  enabled: process.env.NODE_ENV !== "production" || process.env.SENTINODE_ON === "1",
+  scan:  { root: process.cwd() },            // analyse statique de ton code
+  probe: { enabled: true, paths: ["/", "/api"] }, // sonde l'origine de CETTE app
+  dashboard: {
+    path: "/_sentinode",
+    token: process.env.SENTINODE_TOKEN,      // requis en production
+  },
+}));
+
+app.listen(3000);
+// ouvre http://localhost:3000/_sentinode
+```
+
+Le tableau de bord liste les failles par gravité avec la correction, montre ce
+qui a été scanné et quelle origine a été sondée, et a un bouton **Re-run**. Une
+API JSON est sur `<path>/api/report`, et `POST <path>/api/run` relance une
+analyse.
+
+### Analyser le domaine en production
+
+Avec `probe.enabled`, le moniteur contrôle le **déploiement en marche dans
+lequel il vit** : en-têtes réellement servis, fuite d'erreurs, limitation de
+débit — un aperçu honnête du système réel, pas seulement du code source. Sonder
+sa propre origine est autorisé par nature, donc ça marche sur ton domaine de
+production. Tout est activable par environnement via la configuration ci-dessous.
+
+### L'éteindre quand c'est bon
+
+Une fois le tableau de bord passé en revue et le nécessaire corrigé, désactive
+sentinode sans le désinstaller :
+
+```bash
+SENTINODE_ENABLED=false   # interrupteur d'env — le middleware devient inerte
+```
+
+ou passe `{ enabled: false }`. Garder le package en place te permet de le
+rallumer avant la prochaine release.
+
+### Sûr par défaut
+
+Une liste publique de tes failles serait elle-même une faille, donc le tableau
+de bord est volontairement verrouillé :
+
+- **Désactivé en production** sauf activation explicite.
+- **Jeton requis** en production (`SENTINODE_TOKEN` ou `dashboard.token`).
+- **Local uniquement** en production par défaut (`dashboard.localOnly`) — accès
+  via un tunnel SSH vers localhost, ou mets `localOnly: false` une fois le jeton
+  en place.
+- Servi avec `noindex` / `no-store`.
+
+### Configuration
+
+| Option | Défaut | Override env |
+|---|---|---|
+| `enabled` | activé, sauf en production | `SENTINODE_ENABLED` |
+| `scan.enabled` / `scan.root` | `true` / `cwd()` | — |
+| `probe.enabled` / `probe.target` | `true` / origine propre | `SENTINODE_SELF_URL` |
+| `probe.paths` | `["/"]` | — |
+| `dashboard.enabled` / `dashboard.path` | `true` / `/_sentinode` | — |
+| `dashboard.token` | — | `SENTINODE_TOKEN` |
+| `dashboard.localOnly` | `true` en prod | — |
+| `runOnStart` | `true` | — |
+| `intervalMs` | `0` (aucune planification) | — |
+| `failOn` | `high` | — |
+
+Pas sur Express ? Utilise le cœur indépendant du framework :
+
+```ts
+import { createMonitor, handle } from "@ceotepe/sentinode";
+const monitor = createMonitor({ /* config */ });
+// Dans ton gestionnaire de requête, appelle handle(monitor, requestInfo) et renvoie le résultat.
+```
+
 ## API programmatique
 
 ```ts

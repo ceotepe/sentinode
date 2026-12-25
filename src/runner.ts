@@ -11,6 +11,12 @@ export interface ProbeRunOptions {
   maxRequests?: number;
   only?: string[];
   skip?: string[];
+  /**
+   * Allow a non-local target. Set this only when you are authorised to test the
+   * host — e.g. the monitor probing the very origin it is running inside. It is
+   * the programmatic equivalent of `SENTINODE_ALLOW_REMOTE=1`.
+   */
+  allowRemote?: boolean;
   /** Injected for tests. Defaults to global `fetch`. */
   fetch?: typeof fetch;
 }
@@ -21,7 +27,7 @@ export interface ProbeRunOptions {
  * explicit allow via `SENTINODE_ALLOW_REMOTE=1` in the environment — still your
  * responsibility to only test systems you own.
  */
-export function assertSafeTarget(baseUrl: string): void {
+export function assertSafeTarget(baseUrl: string, allowRemote = false): void {
   let host: string;
   try {
     host = new URL(baseUrl).hostname;
@@ -39,7 +45,7 @@ export function assertSafeTarget(baseUrl: string): void {
     /^192\.168\./.test(host) ||
     /^172\.(1[6-9]|2\d|3[01])\./.test(host);
 
-  if (!isLocal && process.env.SENTINODE_ALLOW_REMOTE !== "1") {
+  if (!isLocal && !allowRemote && process.env.SENTINODE_ALLOW_REMOTE !== "1") {
     throw new Error(
       `Refusing to probe non-local target "${host}". sentinode is for testing your OWN apps. ` +
         `For a staging host you control, set SENTINODE_ALLOW_REMOTE=1 to confirm you are authorised.`,
@@ -64,7 +70,7 @@ function pick(probes: Probe[], only?: string[], skip?: string[]): Probe[] {
 export async function probe(options: ProbeRunOptions): Promise<ScanResult> {
   const startedAt = new Date().toISOString();
   const baseUrl = options.baseUrl.replace(/\/+$/, "");
-  assertSafeTarget(baseUrl);
+  assertSafeTarget(baseUrl, options.allowRemote);
 
   const ctx: ProbeContext = {
     baseUrl,
