@@ -54,6 +54,39 @@ describe("monitor.run", () => {
     }
   });
 
+  it("probes the domain automatically once the origin is known", async () => {
+    const m = createMonitor({
+      scan: { root: exampleRoot },
+      probe: { enabled: true }, // no target: learned from a request
+      dashboard: { enabled: false },
+      runOnStart: false,
+    });
+    const orig = globalThis.fetch;
+    globalThis.fetch = fakeFetch();
+    try {
+      // First run before any request: code only, no probe.
+      const first = await m.run();
+      expect(first.modes.probe).toBe(false);
+      expect(first.probedOrigin).toBeUndefined();
+
+      // A request reveals the origin -> cached report is invalidated.
+      m.setSelfOrigin("http://localhost:4610");
+      expect(m.getReport()).toBeNull();
+
+      // Next read includes the live-domain probe, with no manual re-run.
+      const second = await m.run();
+      expect(second.modes.probe).toBe(true);
+      expect(second.probedOrigin).toBe("http://localhost:4610");
+      expect(second.findings.some((f) => f.ruleId === "header-content-security-policy")).toBe(true);
+
+      // A second request with the same origin does NOT invalidate again.
+      m.setSelfOrigin("http://localhost:4610");
+      expect(m.getReport()).not.toBeNull();
+    } finally {
+      globalThis.fetch = orig;
+    }
+  });
+
   it("is a no-op when disabled", async () => {
     const m = createMonitor({ enabled: false, runOnStart: false });
     expect(m.isEnabled()).toBe(false);

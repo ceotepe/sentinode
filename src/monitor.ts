@@ -43,6 +43,9 @@ export function createMonitor(input: SentinodeConfig = {}): Monitor {
   let selfOrigin: string | undefined = config.probe.target;
   let timer: ReturnType<typeof setInterval> | null = null;
   let running: Promise<MonitorReport> | null = null;
+  // The origin the last run actually tried to probe (success or failure). Used
+  // to re-run exactly once when the self origin first becomes known.
+  let probedOriginUsed: string | undefined;
 
   async function runInternal(): Promise<MonitorReport> {
     const startedAt = new Date().toISOString();
@@ -66,6 +69,9 @@ export function createMonitor(input: SentinodeConfig = {}): Monitor {
     }
 
     const target = config.probe.target ?? selfOrigin;
+    // Record the probe attempt up-front so setSelfOrigin never schedules a
+    // second refresh for an origin we have already worked on.
+    if (config.probe.enabled && target) probedOriginUsed = target.replace(/\/+$/, "");
     if (config.probe.enabled && target) {
       try {
         const r = await probe({
@@ -101,8 +107,25 @@ export function createMonitor(input: SentinodeConfig = {}): Monitor {
     config,
     isEnabled: () => config.enabled,
     setSelfOrigin(origin: string) {
-      // Only adopt an inferred origin when no explicit target was configured.
-      if (!config.probe.target) selfOrigin = origin.replace(/\/+$/, "");
+      // An explicit target always wins over an inferred origin.
+      if (config.probe.target) return;
+      const normalized = origin.replace(/\/+$/, "");
+      if (normalized === selfOrigin) return;
+      selfOrigin = normalized;
+      // First time the origin is known (or it changed): if a report already
+      // exists but did not yet probe this origin, drop it so the next read
+      // triggers a fresh run that now includes the live-domain analysis — no
+      // manual "Re-run" needed. Done once per origin (guarded by
+      // probedOriginUsed), so it never loops on every request.
+      if (
+        config.enabled &&
+        config.probe.enabled &&
+        report &&
+        probedOriginUsed !== normalized &&
+        !running
+      ) {
+        report = null;
+      }
     },
     async run() {
       if (!config.enabled) {
