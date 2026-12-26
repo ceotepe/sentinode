@@ -35,7 +35,8 @@
   },
   "files": [
     "dist",
-    "README.fr.md"
+    "README.fr.md",
+    "CHANGELOG.md"
   ],
   "main": "./dist/index.cjs",
   "types": "./dist/index.d.cts",
