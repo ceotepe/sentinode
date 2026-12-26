@@ -318,6 +318,13 @@ npm test
 npm run build
 ```
 
+## Reporting a vulnerability
+
+Found a security issue in sentinode itself? Please **do not** open a public
+issue. Report it privately through GitHub Security Advisories
+([Report a vulnerability](https://github.com/ceotepe/sentinode/security/advisories/new)),
+and you will get a response as soon as possible.
+
 ## License
 
 MIT © ceotepe
