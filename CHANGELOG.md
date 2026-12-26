@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
+### Added
+
+- **Baseline** (`--baseline <file>`): record the findings you have already
+  reviewed and accepted so later scans report only what is **new** — ideal for
+  adopting the scan as a CI gate on an existing codebase without failing on
+  known issues. The first run writes the file; later runs compare against it.
+  Fingerprints ignore line numbers, so a finding does not resurface when code
+  moves. `--update-baseline` re-accepts the current state. Exposed
+  programmatically as `writeBaseline` / `applyBaseline` / `fingerprint`.
+
 ## [0.1.0] - 2026-12-25
 
 First public release, published as `@ceo_tepe/sentinode` on npm.
@@ -34,5 +46,6 @@ First public release, published as `@ceo_tepe/sentinode` on npm.
   (GitHub code scanning); CI-friendly `--fail-on` exit codes; programmatic API.
 - TypeScript, usable from JavaScript. Node.js >= 20 at runtime.
 
-[Unreleased]: https://github.com/ceotepe/sentinode/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ceotepe/sentinode/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/ceotepe/sentinode/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ceotepe/sentinode/releases/tag/v0.1.0

@@ -1,6 +1,6 @@
 {
   "name": "@ceo_tepe/sentinode",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Developer-friendly security scanner for Node.js apps: find injection, insecure config and missing hardening in your code, and safely probe your own running app before you ship to production",
   "keywords": [
     "security",

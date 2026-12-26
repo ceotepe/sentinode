@@ -23,6 +23,13 @@ export {
 } from "./config.js";
 export { renderDashboard, type DashboardOptions } from "./dashboard.js";
 export {
+  fingerprint,
+  writeBaseline,
+  loadBaseline,
+  applyBaseline,
+  type BaselineFile,
+} from "./baseline.js";
+export {
   handle,
   type RequestInfo,
   type ResponseData,

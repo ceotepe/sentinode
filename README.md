@@ -136,6 +136,23 @@ Prefer GitHub code scanning? Emit SARIF and upload it:
         with: { sarif_file: sentinode.sarif }
 ```
 
+### Adopt on an existing codebase with a baseline
+
+An existing project usually has findings you have reviewed and accepted. A
+**baseline** records them so CI fails only on *new* issues:
+
+```bash
+# once, locally — writes the file with today's findings:
+sentinode scan . --baseline .sentinode-baseline.json
+git add .sentinode-baseline.json
+
+# in CI — reports only findings not in the baseline:
+sentinode scan . --baseline .sentinode-baseline.json --fail-on high
+```
+
+Fingerprints ignore line numbers, so a finding does not come back when code
+moves. Re-accept the current state with `--update-baseline`.
+
 ## Embed in your app (dashboard + live overview)
 
 Beyond the one-off CLI, sentinode can run **inside** your app as middleware. It

@@ -143,6 +143,23 @@ Tu préfères GitHub code scanning ? Produis du SARIF et téléverse-le :
         with: { sarif_file: sentinode.sarif }
 ```
 
+### Adopter sur un projet existant avec une baseline
+
+Un projet existant a souvent des findings déjà revus et acceptés. Une
+**baseline** les mémorise pour que la CI n'échoue que sur les *nouveaux* :
+
+```bash
+# une fois, en local — écrit le fichier avec les findings actuels :
+sentinode scan . --baseline .sentinode-baseline.json
+git add .sentinode-baseline.json
+
+# en CI — ne signale que les findings absents de la baseline :
+sentinode scan . --baseline .sentinode-baseline.json --fail-on high
+```
+
+Les empreintes ignorent les numéros de ligne : un finding ne revient pas quand
+le code bouge. Ré-accepte l'état courant avec `--update-baseline`.
+
 ## Intégrer dans ton app (tableau de bord + aperçu en direct)
 
 Au-delà de la CLI ponctuelle, sentinode peut tourner **à l'intérieur** de ton

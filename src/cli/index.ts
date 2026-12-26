@@ -9,6 +9,11 @@ import {
   formatSarif,
   exitCodeFor,
 } from "../report/index.js";
+import {
+  writeBaseline,
+  applyBaseline,
+  baselineExists,
+} from "../baseline.js";
 import type { ScanResult, Severity } from "../types.js";
 
 const HELP = `
@@ -28,6 +33,10 @@ COMMON OPTIONS
                                   (critical|high|medium|low|info; default: high)
   --only <ids>                    Comma-separated rule/probe ids or categories
   --skip <ids>                    Comma-separated ids/categories to skip
+  --baseline <file>              Compare against a baseline: report only NEW
+                                  findings. Creates the file on first run.
+  --update-baseline               Rewrite the baseline from the current findings
+                                  (accept the current state)
 
 scan OPTIONS
   --ignore <frags>                Comma-separated path fragments to ignore
@@ -46,6 +55,11 @@ EXAMPLES
   sentinode scan ./src --fail-on medium
   sentinode scan . --json > report.json
   sentinode probe http://localhost:3000 --paths /,/api/users
+
+  # First run writes the baseline; later runs fail only on NEW findings.
+  sentinode scan . --baseline .sentinode-baseline.json
+  # Accept the current findings into the baseline:
+  sentinode scan . --baseline .sentinode-baseline.json --update-baseline
 `;
 
 interface Args {
@@ -79,6 +93,25 @@ function csv(v: string | boolean | undefined): string[] {
 }
 
 function emit(result: ScanResult, flags: Record<string, string | boolean>): number {
+  // Baseline: write it, or filter already-accepted findings out.
+  const baselinePath = typeof flags.baseline === "string" ? flags.baseline : undefined;
+  if (baselinePath) {
+    if (flags["update-baseline"] || !baselineExists(baselinePath)) {
+      const n = writeBaseline(baselinePath, result.findings);
+      process.stderr.write(
+        `sentinode: wrote baseline with ${n} finding(s) to ${baselinePath}\n`,
+      );
+      return 0;
+    }
+    const { kept, suppressed } = applyBaseline(baselinePath, result.findings);
+    result = { ...result, findings: kept };
+    if (!flags.json && !flags.sarif) {
+      process.stderr.write(
+        `sentinode: ${suppressed} known finding(s) suppressed via baseline; ${kept.length} new\n`,
+      );
+    }
+  }
+
   if (flags.json) {
     process.stdout.write(formatJson(result) + "\n");
   } else if (flags.sarif) {
