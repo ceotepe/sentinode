@@ -171,6 +171,7 @@ app.use(sentinode({
   enabled: process.env.NODE_ENV !== "production" || process.env.SENTINODE_ON === "1",
   scan:  { root: process.cwd() },            // static analysis of your code
   probe: { enabled: true, paths: ["/", "/api"] }, // probes THIS app's own origin
+  baseline: ".sentinode-baseline.json",      // optional: show only NEW findings
   dashboard: {
     path: "/_sentinode",
     token: process.env.SENTINODE_TOKEN,      // required in production
@@ -184,6 +185,11 @@ app.listen(3000);
 The dashboard lists findings by severity with remediation, shows what was
 scanned and which origin was probed, and has a **Re-run** button. A JSON API is
 at `<path>/api/report`, and `POST <path>/api/run` triggers a fresh run.
+
+With `baseline` set (same file as the CLI), the dashboard hides findings you have
+already accepted and shows only **new** ones — so the page says the same thing as
+your CI gate. The header notes how many were hidden, and the JSON report carries a
+`suppressed` count.
 
 ![sentinode dashboard — overview of code and live-domain findings](docs/screenshots/dashboard-overview.jpg)
 

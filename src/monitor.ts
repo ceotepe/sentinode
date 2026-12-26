@@ -1,5 +1,6 @@
 import { scan } from "./scanner.js";
 import { probe } from "./runner.js";
+import { loadBaseline, fingerprint } from "./baseline.js";
 import type { Finding, ScanResult } from "./types.js";
 import { resolveConfig, type SentinodeConfig, type ResolvedConfig } from "./config.js";
 
@@ -11,6 +12,10 @@ export interface MonitorReport extends ScanResult {
   probedOrigin?: string;
   /** Config-driven CI threshold, echoed for the dashboard. */
   failOn: ResolvedConfig["failOn"];
+  /** How many findings were hidden because they are in the baseline. */
+  suppressed?: number;
+  /** The baseline file in effect, if any. */
+  baseline?: string;
 }
 
 /**
@@ -91,14 +96,30 @@ export function createMonitor(input: SentinodeConfig = {}): Monitor {
       }
     }
 
+    // Baseline: hide findings already recorded, so the dashboard mirrors the CI
+    // gate and shows only what is new. A missing/invalid file hides nothing.
+    let kept = findings;
+    let suppressed = 0;
+    if (config.baseline) {
+      try {
+        const base = loadBaseline(config.baseline);
+        kept = findings.filter((f) => !base.has(fingerprint(f)));
+        suppressed = findings.length - kept.length;
+      } catch {
+        /* no or invalid baseline file: show everything */
+      }
+    }
+
     report = {
-      findings,
+      findings: kept,
       scanned,
       startedAt,
       finishedAt: new Date().toISOString(),
       modes: { scan: config.scan.enabled, probe: Boolean(config.probe.enabled && target) },
       probedOrigin,
       failOn: config.failOn,
+      suppressed,
+      baseline: config.baseline,
     };
     return report;
   }

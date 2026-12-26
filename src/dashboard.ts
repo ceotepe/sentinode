@@ -66,9 +66,15 @@ export function renderDashboard(report: MonitorReport, options: DashboardOptions
     )
     .join("");
 
+  const suppressed = report.suppressed ?? 0;
+  const baselineNote = suppressed > 0
+    ? ` · <span class="baseline">${suppressed} known hidden via baseline</span>`
+    : "";
+
+  const emptyMsg = suppressed > 0 ? "✓ No new findings." : "✓ No findings.";
   const body =
     findings.length === 0
-      ? `<div class="empty">✓ No findings. ${report.modes.scan ? "Code scanned" : ""}${
+      ? `<div class="empty">${emptyMsg} ${report.modes.scan ? "Code scanned" : ""}${
           report.modes.probe ? ` · ${esc(report.probedOrigin ?? "")} probed` : ""
         }.</div>`
       : findings.map(findingCard).join("\n");
@@ -90,6 +96,7 @@ export function renderDashboard(report: MonitorReport, options: DashboardOptions
   h1 { font-size:18px; margin:0; letter-spacing:.3px; }
   h1 .dot { color:#3ddc84; }
   .meta { color:#9aa0ab; font-size:12px; }
+  .meta .baseline { color:#9fe6bf; }
   .chips { display:flex; gap:8px; flex-wrap:wrap; margin-left:auto; }
   .chip { border:1px solid var(--c); color:var(--c); border-radius:999px; padding:2px 10px; font-size:12px; }
   .chip b { color:inherit; }
@@ -126,7 +133,7 @@ export function renderDashboard(report: MonitorReport, options: DashboardOptions
   <span class="meta">
     ${report.modes.scan ? "code scanned" : "scan off"}${
       report.modes.probe ? ` · probed <code>${esc(report.probedOrigin ?? "")}</code>` : ""
-    } · ${report.scanned} items · ${esc(report.finishedAt.replace("T", " ").slice(0, 19))} UTC
+    } · ${report.scanned} items${baselineNote} · ${esc(report.finishedAt.replace("T", " ").slice(0, 19))} UTC
   </span>
   <div class="chips">${chips}</div>
 </header>

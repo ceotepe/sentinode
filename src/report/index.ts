@@ -110,6 +110,9 @@ export function formatJson(result: ScanResult): string {
       finishedAt: result.finishedAt,
       scanned: result.scanned,
       summary: countBySeverity(result.findings),
+      ...(typeof (result as { suppressed?: number }).suppressed === "number"
+        ? { suppressed: (result as { suppressed?: number }).suppressed }
+        : {}),
       findings: sortFindings(result.findings),
     },
     null,

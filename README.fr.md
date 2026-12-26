@@ -179,6 +179,7 @@ app.use(sentinode({
   enabled: process.env.NODE_ENV !== "production" || process.env.SENTINODE_ON === "1",
   scan:  { root: process.cwd() },            // analyse statique de ton code
   probe: { enabled: true, paths: ["/", "/api"] }, // sonde l'origine de CETTE app
+  baseline: ".sentinode-baseline.json",      // optionnel : n'affiche que le NOUVEAU
   dashboard: {
     path: "/_sentinode",
     token: process.env.SENTINODE_TOKEN,      // requis en production
@@ -193,6 +194,11 @@ Le tableau de bord liste les failles par gravité avec la correction, montre ce
 qui a été scanné et quelle origine a été sondée, et a un bouton **Re-run**. Une
 API JSON est sur `<path>/api/report`, et `POST <path>/api/run` relance une
 analyse.
+
+Avec `baseline` défini (le même fichier que la CLI), le tableau de bord masque les
+findings déjà acceptés et n'affiche que les **nouveaux** — la page dit donc la même
+chose que ton gate CI. L'en-tête indique combien ont été masqués, et le rapport
+JSON porte un compteur `suppressed`.
 
 ![tableau de bord sentinode — vue d'ensemble code + domaine](docs/screenshots/dashboard-overview.jpg)
 

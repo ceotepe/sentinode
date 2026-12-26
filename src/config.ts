@@ -83,6 +83,13 @@ export interface SentinodeConfig {
 
   /** Minimum severity that `exitCodeFor` / CI treats as a failure. */
   failOn?: Severity;
+
+  /**
+   * Path to a baseline file (see `sentinode scan --baseline`). When set, the
+   * monitor hides findings already recorded in it, so the dashboard shows only
+   * what is NEW — exactly like the CI gate. Overridden by `SENTINODE_BASELINE`.
+   */
+  baseline?: string;
 }
 
 /** Config with every field present, as the monitor actually uses it. */
@@ -104,6 +111,7 @@ export interface ResolvedConfig {
   runOnStart: boolean;
   intervalMs: number;
   failOn: Severity;
+  baseline?: string;
 }
 
 function envBool(name: string): boolean | undefined {
@@ -152,5 +160,6 @@ export function resolveConfig(input: SentinodeConfig = {}): ResolvedConfig {
     runOnStart: input.runOnStart ?? true,
     intervalMs: input.intervalMs ?? 0,
     failOn: input.failOn ?? "high",
+    baseline: process.env.SENTINODE_BASELINE ?? input.baseline,
   };
 }

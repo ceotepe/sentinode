@@ -1,8 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { createMonitor } from "../src/monitor.js";
+import { writeBaseline } from "../src/baseline.js";
 import { handle, type RequestInfo } from "../src/middleware/handler.js";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { tmpdir } from "node:os";
+import { rmSync, existsSync } from "node:fs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const exampleRoot = join(here, "..", "examples", "vulnerable-app");
@@ -85,6 +88,56 @@ describe("monitor.run", () => {
     } finally {
       globalThis.fetch = orig;
     }
+  });
+
+  it("hides baseline findings and shows only new ones", async () => {
+    const baselinePath = join(tmpdir(), `sentinode-mon-baseline-${Math.random().toString(36).slice(2)}.json`);
+    try {
+      // 1. Scan with no baseline to learn the current findings.
+      const plain = createMonitor({ scan: { root: exampleRoot }, probe: { enabled: false }, runOnStart: false });
+      const before = await plain.run();
+      expect(before.findings.length).toBeGreaterThan(0);
+      expect(before.suppressed).toBe(0);
+
+      // 2. Accept them all into a baseline.
+      const n = writeBaseline(baselinePath, before.findings);
+      expect(n).toBeGreaterThan(0);
+
+      // 3. A monitor configured with that baseline reports zero NEW findings.
+      const gated = createMonitor({
+        scan: { root: exampleRoot },
+        probe: { enabled: false },
+        runOnStart: false,
+        baseline: baselinePath,
+      });
+      const after = await gated.run();
+      expect(after.findings).toHaveLength(0);
+      expect(after.suppressed).toBe(before.findings.length);
+      expect(after.baseline).toBe(baselinePath);
+
+      // 4. The dashboard renders the baseline note instead of raw findings.
+      const res = await handle(gated, req({ pathname: "/_sentinode" }));
+      expect(res?.body).toContain("No new findings");
+      expect(res?.body).toContain("hidden via baseline");
+
+      // 5. The JSON report echoes the suppressed count.
+      const api = await handle(gated, req({ pathname: "/_sentinode/api/report" }));
+      expect(JSON.parse(api!.body).suppressed).toBe(before.findings.length);
+    } finally {
+      if (existsSync(baselinePath)) rmSync(baselinePath);
+    }
+  });
+
+  it("a missing baseline file hides nothing", async () => {
+    const m = createMonitor({
+      scan: { root: exampleRoot },
+      probe: { enabled: false },
+      runOnStart: false,
+      baseline: join(tmpdir(), "sentinode-does-not-exist.json"),
+    });
+    const report = await m.run();
+    expect(report.findings.length).toBeGreaterThan(0);
+    expect(report.suppressed).toBe(0);
   });
 
   it("is a no-op when disabled", async () => {

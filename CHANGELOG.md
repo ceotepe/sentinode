@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-26
+
+### Added
+
+- **Baseline-aware dashboard & monitor**: pass `baseline: "<file>"` to
+  `sentinode(...)` (or set `SENTINODE_BASELINE`) and the embedded dashboard hides
+  findings already recorded in the baseline, showing only what is **new** — the
+  page now mirrors the CI gate. The header shows how many were hidden, the JSON
+  report (`/api/report`) echoes a `suppressed` count, and the empty state reads
+  "No new findings". A missing or invalid baseline file hides nothing.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added
@@ -46,6 +57,7 @@ First public release, published as `@ceo_tepe/sentinode` on npm.
   (GitHub code scanning); CI-friendly `--fail-on` exit codes; programmatic API.
 - TypeScript, usable from JavaScript. Node.js >= 20 at runtime.
 
-[Unreleased]: https://github.com/ceotepe/sentinode/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/ceotepe/sentinode/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/ceotepe/sentinode/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ceotepe/sentinode/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ceotepe/sentinode/releases/tag/v0.1.0
